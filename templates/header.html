@@ -1,0 +1,29 @@
+<section class="homepage-header">
+  <div class="homepage-header-buttons">
+    {% if user.is_authenticated %} {% if user.is_client %}
+    <a href="{% url 'create_advert' %}">Create Advert</a>
+    <a href="{% url 'my_jobs' %}">My Jobs</a>
+    {% endif %}
+    <a href="{% url 'my_applications' %}">My Applications</a>
+    {% if user.is_freelancer %}
+    <a href="{% url 'my_proposals' %}">My Proposals</a>
+    {% endif %}
+    <a href="{% url 'my_contracts' %}"
+      >My Contracts{% if unread_contract_messages_count %}<span
+        class="badge-pill"
+        >{{ unread_contract_messages_count }}</span
+      >{% endif %}</a
+    >
+    <a href="{% url 'edit_profile' %}">My Profile</a>
+    <a href="{% url 'logout' %}">Logout</a>
+    {% else %}
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </div>
+  <div class="brand-hero">
+    <h1>Build Your Career Future <a class="home-icon" href="/">🏠</a></h1>
+    <p>The marketplace where bold talent meets serious clients.</p>
+  </div>
+  <div>{% include 'alerts.html' %}</div>
+</section>

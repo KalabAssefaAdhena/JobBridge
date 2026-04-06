@@ -1,0 +1,14 @@
+{% extends 'base.html' %} {% block title %}New Advert{% endblock %} 
+{% block content %} {% include 'header.html' %}
+<section class="detail-page">
+  <div class="detail-container single-column">
+    <div class="card">
+      <h2>{{ title }}</h2>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %} {{ job_advert_form.as_p }}
+        <button type="submit" class="btn">{{ btn_text }}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

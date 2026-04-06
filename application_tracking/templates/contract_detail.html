@@ -1,0 +1,105 @@
+{% extends 'base.html' %} {% block title %}Contract Details{% endblock %} {% block content %} {% include 'header.html' %}
+
+<section class="detail-page">
+  <div class="detail-container">
+    <div class="job-detail">
+      <h2>Contract for {{ contract.job_advert.title }}</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Status</strong><span>{{ contract.status }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Client</strong
+          ><span
+            ><a href="{% url 'public_profile' contract.client.id %}"
+              >{{ contract.client.email }}</a
+            ></span
+          >
+        </div>
+        <div class="meta-item">
+          <strong>Freelancer</strong
+          ><span
+            ><a href="{% url 'public_profile' contract.freelancer.id %}"
+              >{{ contract.freelancer.email }}</a
+            ></span
+          >
+        </div>
+      </div>
+
+      <h3>Milestones</h3>
+      <ul>
+        {% for milestone in milestones %}
+        <li>
+          {{ milestone.title }} - {{ milestone.amount }} - {{ milestone.status}} - due {{ milestone.due_date }}
+        </li>
+        {% empty %}
+        <li>No milestones yet.</li>
+        {% endfor %}
+      </ul>
+
+      {% if user == contract.client %}
+      <h3>Add Milestone</h3>
+      <form method="post" action="{% url 'add_milestone' contract.id %}">
+        {% csrf_token %} {{ milestone_form.as_p }}
+        <button type="submit" class="btn">Add Milestone</button>
+      </form>
+      {% endif %} {% if contract.status != 'completed' %}
+      <form method="post" action="{% url 'complete_contract' contract.id %}">
+        {% csrf_token %}
+        <button type="submit" class="small-btn">Mark Contract Completed</button>
+      </form>
+      {% endif %}
+
+      <h3>Submit Review</h3>
+      <form method="post" action="{% url 'submit_review' contract.id %}">
+        {% csrf_token %} {{ review_form.as_p }}
+        <button type="submit" class="btn">Save Review</button>
+      </form>
+
+      <h3>Existing Reviews</h3>
+      <ul>
+        {% for review in contract.reviews.all %}
+        <li>
+          <a href="{% url 'public_profile' review.reviewer.id %}"
+            >{{ review.reviewer.email }}</a
+          >
+          rated {{ review.rating }}/5 - {{ review.comment }}
+        </li>
+        {% empty %}
+        <li>No reviews yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="application-form">
+      <h3>Messages</h3>
+      {% if unread_messages_in_contract %}
+      <p>
+        <strong>{{ unread_messages_in_contract }}</strong> unread message{{unread_messages_in_contract|pluralize }} marked as read.
+      </p>
+      {% endif %}
+      <div class="messages-panel">
+        {% for msg in messages_list %}
+        <p class="message-row">
+          <strong>{{ msg.sender.email }}:</strong> {{ msg.content }}
+          <small
+            >({{ msg.created_at }}){% if msg.sender == user %} - 
+            {% if msg.is_read %}Read{% if msg.read_at %} at {{ msg.read_at }}{% endif%}{% else %}Sent{% endif %}{% endif %}
+            </small>
+        </p>
+        {% empty %}
+        <p>No messages yet.</p>
+        {% endfor %}
+      </div>
+
+      <form
+        method="post"
+        action="{% url 'send_contract_message' contract.id %}"
+      >
+        {% csrf_token %} {{ message_form.as_p }}
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %} {% block title %}Freelancer Profile{% endblock %} {% block content %} {% include 'header.html' %}
+
+<section class="detail-page">
+  <div class="detail-container" style="display: block; max-width: 760px">
+    <h2>{{ profile.title|default:freelancer_user.email }}</h2>
+    <p><strong>Email:</strong> {{ freelancer_user.email }}</p>
+    <p><strong>Location:</strong> {{ profile.location|default:'-' }}</p>
+    <p><strong>Hourly Rate:</strong> {{ profile.hourly_rate|default:'-' }}</p>
+    <p>
+      <strong>Average Rating:</strong> {{ profile.average_rating }} / 5 ({{
+      profile.total_reviews }} reviews)
+    </p>
+    <p>
+      <strong>Total Jobs Completed:</strong> {{ profile.completed_jobs_count }}
+    </p>
+    <p>
+      <strong>Profile Completion:</strong> {{ profile.completion_percentage }}%
+    </p>
+
+    <h3>Skills</h3>
+    <p>{{ profile.skills|default:'No skills listed yet.' }}</p>
+
+    <h3>Bio</h3>
+    <p>{{ profile.bio|default:'No bio added yet.' }}</p>
+  </div>
+</section>
+{% endblock %}

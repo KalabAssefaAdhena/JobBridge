@@ -1,0 +1,178 @@
+{% extends 'base.html' %} 
+{% load humanize %} 
+{% block title %}Job Portal{%endblock %} 
+{% block content %} {% include 'header.html' %}
+
+<div class="search-container page-enter">
+  <form action="{% url 'search' %}" method="GET" class="search-box">
+    <input
+      type="text"
+      name="keyword"
+      placeholder="title, company, description, skills"
+      value="{{ request.GET.keyword }}"
+    />
+    <input
+      type="text"
+      name="location"
+      placeholder="location"
+      value="{{ request.GET.location }}"
+    />
+    <select name="experience_level">
+      <option value="">Any experience</option>
+      <option
+        value="entry"
+        {%
+        if
+        selected_experience_level=""
+        ="entry"
+        %}selected{%
+        endif
+        %}
+      >
+        Entry
+      </option>
+      <option
+        value="mid"
+        {%
+        if
+        selected_experience_level=""
+        ="mid"
+        %}selected{%
+        endif
+        %}
+      >
+        Mid
+      </option>
+      <option
+        value="senior"
+        {%
+        if
+        selected_experience_level=""
+        ="senior"
+        %}selected{%
+        endif
+        %}
+      >
+        Senior
+      </option>
+      <option
+        value="lead"
+        {%
+        if
+        selected_experience_level=""
+        ="lead"
+        %}selected{%
+        endif
+        %}
+      >
+        Lead
+      </option>
+    </select>
+    <select name="employment_type">
+      <option value="">Any employment type</option>
+      <option
+        value="full_time"
+        {%
+        if
+        selected_employment_type=""
+        ="full_time"
+        %}selected{%
+        endif
+        %}
+      >
+        Full Time
+      </option>
+      <option
+        value="part_time"
+        {%
+        if
+        selected_employment_type=""
+        ="part_time"
+        %}selected{%
+        endif
+        %}
+      >
+        Part Time
+      </option>
+      <option
+        value="contract"
+        {%
+        if
+        selected_employment_type=""
+        ="contract"
+        %}selected{%
+        endif
+        %}
+      >
+        Contract
+      </option>
+      <option
+        value="internship"
+        {%
+        if
+        selected_employment_type=""
+        ="internship"
+        %}selected{%
+        endif
+        %}
+      >
+        Internship
+      </option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+</div>
+
+<section class="job-list stagger-grid">
+  {% for advert in job_adverts %}
+  <div class="job-card">
+    <h3>{{ advert.title }}</h3>
+    <p><strong>Company:</strong> {{ advert.company_name }}</p>
+    <p><strong>Type:</strong> {{ advert.job_type }}</p>
+    <p><strong>Posted:</strong> {{ advert.created_at|naturalday|title }}</p>
+    <p><strong>Skills:</strong> {{ advert.skills|truncatechars:50 }}</p>
+    <a class="small-btn action-btn" href="{% url 'job_advert' advert.id %}"
+      >View Details</a
+    >
+  </div>
+  {% empty %}
+  <div class="empty-state">
+    <h3>No adverts available yet</h3>
+    <p>Try another search, or create the first listing for your team.</p>
+    {% if user.is_authenticated and user.is_client %}
+    <a class="small-btn action-btn" href="{% url 'create_advert' %}"
+      >Create Advert</a
+    >
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<section>
+  <div class="pagination">
+    <div class="step-links">
+      {% if job_adverts.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ job_adverts.previous_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}{% if selected_experience_level %}&experience_level={{ selected_experience_level }}{% endif %}{% if selected_employment_type %}&employment_type={{ selected_employment_type }}{% endif %}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current"
+        >Page {{ job_adverts.number }} of {{ job_adverts.paginator.num_pages }}</span
+      >
+      {% if job_adverts.has_next %}
+      <a
+        class="pagination-link"
+        href="?page={{ job_adverts.next_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}{% if selected_experience_level %}&experience_level={{ selected_experience_level }}{% endif %}{% if selected_employment_type %}&employment_type={{ selected_employment_type }}{% endif %}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

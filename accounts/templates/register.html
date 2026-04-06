@@ -1,0 +1,49 @@
+{% extends 'base.html' %} {% block title %}Register{% endblock %} {% block content %}
+<div class="auth-content">
+  <div class="auth-container">
+    {% include 'alerts.html' %}
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>👥 Register</h2>
+      </div>
+      <form action="{% url 'register' %}" method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="email" class="form-label">Email</label>
+          <input
+            type="email"
+            name="email"
+            id="email"
+            class="form-control"
+            placeholder="Enter your email"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input
+            type="password"
+            name="password"
+            id="password"
+            class="form-control"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="role" class="form-label">I want to join as</label>
+          <select name="role" id="role" class="form-control" required>
+            <option value="freelancer" selected>Freelancer</option>
+            <option value="client">Client</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Register</button>
+      </form>
+      <div class="form-group auth-links-row">
+        <a href="{% url 'login' %}">Proceed to login</a>
+        <a href="{% url 'reset_password_via_email' %}">Forgot password?</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

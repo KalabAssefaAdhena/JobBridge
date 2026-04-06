@@ -1,0 +1,118 @@
+{% extends "base.html" %} {% block title %} Proposals - {{ advert.title }} {% endblock title %} {% block content %} {% include "header.html" %}
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Freelancer</th>
+          <th>Rating</th>
+          <th>Completed Jobs</th>
+          <th>Bid</th>
+          <th>Duration (weeks)</th>
+          <th>Cover Letter</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Decision</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% for proposal in proposals %}
+        <tr>
+          <td>
+            <a href="{% url 'public_profile' proposal.freelancer.id %}"
+              >{{ proposal.freelancer.email }}</a
+            >
+          </td>
+          <td>
+            {% if proposal.freelancer.freelancer_profile %} 
+            {{ proposal.freelancer.freelancer_profile.average_rating }} / 5 ({{proposal.freelancer.freelancer_profile.total_reviews }} reviews) 
+            {% else %}0 / 5 (0 reviews) {% endif %}
+          </td>
+          <td>
+            {% if proposal.freelancer.freelancer_profile %} 
+            {{ proposal.freelancer.freelancer_profile.completed_jobs_count }} 
+            {% else %} 0 {% endif %}
+          </td>
+          <td>{{ proposal.bid_amount }}</td>
+          <td>{{ proposal.estimated_duration_weeks }}</td>
+          <td>{{ proposal.cover_letter|truncatechars:120 }}</td>
+          <td>{{ proposal.status }}</td>
+          <td>{{ proposal.created_at }}</td>
+          <td>
+            <form
+              method="post"
+              action="{% url 'decide_proposal' proposal.id %}"
+            >
+              {% csrf_token %}
+              <select name="status">
+                <option
+                  value="submitted"
+                  {%
+                  if
+                  proposal.status=""
+                  ="submitted"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  Submitted
+                </option>
+                <option
+                  value="shortlisted"
+                  {% if
+                  proposal.status=""
+                  ="shortlisted"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  Shortlisted
+                </option>
+                <option
+                  value="accepted"
+                  {% if
+                  proposal.status=""
+                  ="accepted"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  Accepted
+                </option>
+                <option
+                  value="rejected"
+                  {%
+                  if
+                  proposal.status=""
+                  ="rejected"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  Rejected
+                </option>
+              </select>
+              <button type="submit" class="small-btn action-btn">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <h3>No proposals yet</h3>
+              <p>Freelancers have not submitted bids for this advert yet.</p>
+              <a
+                class="small-btn action-btn"
+                href="{% url 'job_advert' advert.id %}"
+                >View Advert</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

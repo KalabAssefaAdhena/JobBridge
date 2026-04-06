@@ -1,0 +1,162 @@
+{% extends 'base.html' %} {% block title %}{{ advert.title }} - Applications{%endblock %} {% block content %} {% include 'header.html' %}
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Portfolio</th>
+          <th>CV</th>
+          <th>Status</th>
+          <th>View Advert</th>
+          <th>Date Applied</th>
+          <th>Make Decision</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% for application in applications %}
+        <tr>
+          <td>{{ application.name }}</td>
+          <td>{{ application.email }}</td>
+          <td>
+            <a
+              class="action-btn"
+              href="{{ application.portfolio_url }}"
+              target="_blank"
+              >Open Portfolio</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{{ application.cv.url }}"
+              target="_blank"
+              >Download CV</a
+            >
+          </td>
+          <td>{{ application.status }}</td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'job_advert' application.job_advert.id %}"
+              target="_blank"
+              >View Job</a
+            >
+          </td>
+          <td>{{ application.created_at }}</td>
+          <td>
+            <form method="post" action="{% url 'decide' application.id %}">
+              {% csrf_token %}
+              <select
+                name="status"
+                {%
+                if
+                application.status
+                !="applied"
+                %}disabled{%
+                endif
+                %}
+              >
+                <option
+                  value="applied"
+                  {%
+                  if
+                  application.status=""
+                  ="applied"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  APPLIED
+                </option>
+                <option
+                  value="rejected"
+                  {%
+                  if
+                  application.status=""
+                  ="rejected"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  REJECTED
+                </option>
+                <option
+                  value="interview"
+                  {%
+                  if
+                  application.status=""
+                  ="interview"
+                  %}selected{%
+                  endif
+                  %}
+                >
+                  INTERVIEW
+                </option>
+              </select>
+              <button
+                type="submit"
+                class="small-btn action-btn"
+                {%
+                if
+                application.status
+                !="applied"
+                %}disabled{%
+                endif
+                %}
+              >
+                Decide
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <h3>No applicants yet</h3>
+              <p>Share this advert to attract relevant candidates.</p>
+              <a
+                class="small-btn action-btn"
+                href="{% url 'job_advert' advert.id %}"
+                >Open Advert</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="container">
+  <div class="pagination">
+    <div class="step-links">
+      {% if applications.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ applications.previous_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current"
+        >Page {{ applications.number }} of {{ applications.paginator.num_pages
+        }}</span
+      >
+      {% if applications.has_next %}
+      <a
+        class="pagination-link"
+        href="?page={{ applications.next_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

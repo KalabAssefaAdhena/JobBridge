@@ -1,0 +1,97 @@
+{% extends 'base.html' %} {% block title %}My Applications{% endblock %} {% block content %} {% include 'header.html' %}
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Portfolio</th>
+          <th>CV</th>
+          <th>Job Advert</th>
+          <th>Status</th>
+          <th>Date Posted</th>
+          <th>Date Applied</th>
+          <th>Total Applicants</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% if my_applications %} {% for application in my_applications %}
+        <tr>
+          <td>{{ application.name }}</td>
+          <td>{{ application.email }}</td>
+          <td>
+            <a
+              class="action-btn"
+              href="{{ application.portfolio_url }}"
+              target="_blank"
+              >Portfolio</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{{ application.cv.url }}"
+              target="_blank"
+              >Download CV</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'job_advert' application.job_advert.id %}"
+              target="_blank"
+              >{{ application.job_advert.title }}</a
+            >
+          </td>
+          <td>{{ application.status }}</td>
+          <td>{{ application.job_advert.created_at }}</td>
+          <td>{{ application.created_at }}</td>
+          <td>{{ application.job_advert.total_applicants }}</td>
+        </tr>
+        {% endfor %} {% else %}
+        <tr>
+          <td colspan="9">
+            <div class="empty-state">
+              <h3>No applications yet</h3>
+              <p>
+                Browse marketplace listings and submit your first application.
+              </p>
+              <a class="small-btn action-btn" href="{% url 'home' %}"
+                >Browse Jobs</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="container">
+  <div class="pagination">
+    <div class="step-links">
+      {% if my_applications.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_applications.previous_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current">Page {{ my_applications.number }} of {{ my_applications.paginator.num_pages }}</span>
+      {% if my_applications.has_next %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_applications.next_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

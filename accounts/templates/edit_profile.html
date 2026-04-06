@@ -1,0 +1,17 @@
+{% extends 'base.html' %} {% block title %}Edit Profile{% endblock %} {% block content %} {% include 'header.html' %}
+<section class="detail-page">
+  <div class="detail-container single-column">
+    <div class="card">
+      <h2>My Profile</h2>
+      <p><strong>Completion:</strong> {{ completion_percentage }}%</p>
+      <div class="profile-progress">
+        <span style="width: {{ completion_percentage }}%;"></span>
+      </div>
+      <form method="post">
+        {% csrf_token %} {{ profile_form.as_p }}
+        <button class="btn" type="submit">Save Profile</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

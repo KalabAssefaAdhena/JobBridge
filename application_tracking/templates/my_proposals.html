@@ -1,0 +1,78 @@
+{% extends 'base.html' %} {% block title %}My Proposals{% endblock %} {% block content %} {% include 'header.html' %}
+
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Company</th>
+          <th>Bid</th>
+          <th>Duration (weeks)</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Job</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% for proposal in my_proposals %}
+        <tr>
+          <td>{{ proposal.job_advert.title }}</td>
+          <td>{{ proposal.job_advert.company_name }}</td>
+          <td>{{ proposal.bid_amount }}</td>
+          <td>{{ proposal.estimated_duration_weeks }}</td>
+          <td>{{ proposal.status }}</td>
+          <td>{{ proposal.created_at }}</td>
+          <td>
+            <a
+              class="small-btn action-btn"
+              href="{% url 'job_advert' proposal.job_advert.id %}"
+              >View Job</a
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <h3>No proposals found</h3>
+              <p>Explore available listings and place your first bid.</p>
+              <a class="small-btn action-btn" href="{% url 'home' %}"
+                >Discover Jobs</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="container">
+  <div class="pagination">
+    <div class="step-links">
+      {% if my_proposals.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_proposals.previous_page_number }}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current"
+        >Page {{ my_proposals.number }} of {{ my_proposals.paginator.num_pages}}</span>
+      {% if my_proposals.has_next %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_proposals.next_page_number }}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

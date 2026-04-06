@@ -1,0 +1,82 @@
+{% extends 'base.html' %} {% block title %}My Contracts{% endblock %} {% block content %} {% include 'header.html' %}
+
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Job</th>
+          <th>Client</th>
+          <th>Freelancer</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Open</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% for contract in contracts %}
+        <tr>
+          <td>{{ contract.job_advert.title }}</td>
+          <td>
+            <a href="{% url 'public_profile' contract.client.id %}"
+              >{{ contract.client.email }}</a
+            >
+          </td>
+          <td>
+            <a href="{% url 'public_profile' contract.freelancer.id %}"
+              >{{ contract.freelancer.email }}</a
+            >
+          </td>
+          <td>{{ contract.status }}</td>
+          <td>{{ contract.created_at }}</td>
+          <td>
+            <a
+              class="small-btn action-btn"
+              href="{% url 'contract_detail' contract.id %}"
+              >Open Contract</a
+            >
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">
+            <div class="empty-state">
+              <h3>No contracts yet</h3>
+              <p>Accept a proposal to start your first active contract.</p>
+              <a class="small-btn action-btn" href="{% url 'my_jobs' %}"
+                >Go to My Jobs</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="container">
+  <div class="pagination">
+    <div class="step-links">
+      {% if contracts.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ contracts.previous_page_number }}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current"
+        >Page {{ contracts.number }} of {{ contracts.paginator.num_pages}}</span>
+      {% if contracts.has_next %}
+      <a class="pagination-link" href="?page={{ contracts.next_page_number }}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

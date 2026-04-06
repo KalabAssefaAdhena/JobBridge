@@ -1,0 +1,72 @@
+{% extends 'base.html' %} {% block title %}Public Profile{% endblock %} {% block content %} {% include 'header.html' %}
+<section class="detail-page">
+  <div class="detail-container single-column">
+    <div class="card">
+      <h2>{{ profile_user.email }}</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Role</strong><span>{{ profile_user.role }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Profile Completion</strong
+          ><span>{{ profile.completion_percentage }}%</span>
+        </div>
+      </div>
+      {% if profile_type == 'freelancer' %}
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Title</strong><span>{{ profile.title|default:'-' }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Location</strong
+          ><span>{{ profile.location|default:'-' }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Hourly Rate</strong
+          ><span>{{ profile.hourly_rate|default:'-' }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Average Rating</strong
+          ><span
+            >{{ profile.average_rating }} / 5 ({{ profile.total_reviews }}
+            reviews)</span
+          >
+        </div>
+        <div class="meta-item">
+          <strong>Total Jobs Completed</strong
+          ><span>{{ profile.completed_jobs_count }}</span>
+        </div>
+      </div>
+      <h3>Skills</h3>
+      <p>{{ profile.skills|default:'No skills listed yet.' }}</p>
+      {% else %}
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Company Name</strong
+          ><span>{{ profile.company_name|default:'-' }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Website</strong
+          ><span
+            >{% if profile.website %}<a
+              href="{{ profile.website }}"
+              target="_blank"
+              >{{ profile.website }}</a
+            >{% else %}-{% endif %}</span
+          >
+        </div>
+        <div class="meta-item">
+          <strong>Total Jobs Posted</strong><span>{{ total_jobs_posted }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Active Contracts</strong
+          ><span>{{ total_active_contracts }}</span>
+        </div>
+      </div>
+      {% endif %}
+      <h3>Bio</h3>
+      <p>{{ profile.bio|default:'No bio added yet.' }}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

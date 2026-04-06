@@ -1,0 +1,127 @@
+{% extends 'base.html' %} {% block title %}My Jobs{% endblock %} {% block content %} {% include 'header.html' %}
+<div class="container">
+  <div class="table-wrapper page-enter">
+    <table>
+      <thead>
+        <tr>
+          <th>Job Title</th>
+          <th>Company Name</th>
+          <th>Date Posted</th>
+          <th>Deadline</th>
+          <th>Open/Close</th>
+          <th>Total Applicants</th>
+          <th>Total Proposals</th>
+          <th>View Applicants</th>
+          <th>View Proposals</th>
+          <th>View Job</th>
+          <th>Edit</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody class="stagger-grid">
+        {% if my_jobs %} {% for job in my_jobs %}
+        <tr>
+          <td>{{ job.title }}</td>
+          <td>{{ job.company_name }}</td>
+          <td>{{ job.created_at }}</td>
+          <td>{{ job.deadline }}</td>
+          <td>
+            {% if job.deadline >= current_date %}<span style="color: #16a34a"
+              >Open</span
+            >{% else %}<span style="color: #dc2626">Closed</span>{% endif %}
+          </td>
+          <td>{{ job.total_applicants }}</td>
+          <td>{{ job.proposals.count }}</td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'advert_applications' job.id %}"
+              target="_blank"
+              >Applicants</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'advert_proposals' job.id %}"
+              target="_blank"
+              >Proposals</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'job_advert' job.id %}"
+              target="_blank"
+              >View Job</a
+            >
+          </td>
+          <td>
+            <a
+              class="action-btn"
+              href="{% url 'update_advert' job.id %}"
+              target="_blank"
+              >Edit</a
+            >
+          </td>
+          <td>
+            <form method="POST" action="{% url 'delete_advert' job.id %}">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="small-btn action-btn action-btn-danger"
+              >
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %} {% else %}
+        <tr>
+          <td colspan="12">
+            <div class="empty-state">
+              <h3>No adverts yet</h3>
+              <p>
+                Create your first listing to start receiving applications and
+                proposals.
+              </p>
+              <a class="small-btn action-btn" href="{% url 'create_advert' %}"
+                >Create Advert</a
+              >
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<section class="container">
+  <div class="pagination">
+    <div class="step-links">
+      {% if my_jobs.has_previous %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_jobs.previous_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >« Previous</a
+      >
+      {% else %}
+      <span class="pagination-disabled">« Previous</span>
+      {% endif %}
+      <span class="pagination-current"
+        >Page {{ my_jobs.number }} of {{ my_jobs.paginator.num_pages }}</span
+      >
+      {% if my_jobs.has_next %}
+      <a
+        class="pagination-link"
+        href="?page={{ my_jobs.next_page_number }}{% if request.GET.keyword %}&keyword={{ request.GET.keyword }}{% endif %}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}"
+        >Next »</a
+      >
+      {% else %}
+      <span class="pagination-disabled">Next »</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %} {% block title %}
+{{ job_advert.title }} - Job Details{% endblock %} 
+{% block content %} {% include 'header.html' %}
+<section class="detail-page">
+  <div class="detail-container">
+    <div class="job-detail">
+      <h2>{{ job_advert.title }}</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Company</strong><span>{{ job_advert.company_name }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Employment Type</strong><span>{{ job_advert.job_type }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Location</strong><span>{{ job_advert.location }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Experience Level</strong
+          ><span>{{ job_advert.experience_level }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Skills</strong><span>{{ job_advert.skills }}</span>
+        </div>
+        <div class="meta-item">
+          <strong>Deadline</strong><span>{{ job_advert.deadline }}</span>
+        </div>
+      </div>
+      <p><strong>Description:</strong></p>
+      <p>{{ job_advert.description }}</p>
+      <p><strong>Posted:</strong> {{ job_advert.created_at|timesince }}</p>
+      {% if user.is_authenticated and user == job_advert.created_by %}
+      <p>
+        <a class="small-btn" href="{% url 'advert_proposals' job_advert.id %}"
+          >View Proposals</a
+        >
+      </p>
+      {% endif %}
+    </div>
+    <div class="application-form">
+      {% if user.is_authenticated and user.is_freelancer %}
+      <h3>Send a Proposal</h3>
+      {% if has_proposed %}
+      <p>You already submitted a proposal for this job.</p>
+      {% else %}
+      <form action="{% url 'submit_proposal' job_advert.id %}" method="POST">
+        {% csrf_token %} {{ proposal_form.as_p }}
+        <button type="submit" class="btn">Submit Proposal</button>
+      </form>
+      {% endif %}
+      <hr />
+      {% endif %}
+      <h3>Apply for this Job</h3>
+      <form
+        action="{% url 'apply_for_job' job_advert.id %}"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+        {% csrf_token %} {{ application_form.as_p }}
+        <button type="submit" class="btn">Submit Application</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
