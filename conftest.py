@@ -11,7 +11,8 @@ def client():
 def user_instance(db):
     return User.objects.create(
         email='test@gmail.com',
-        password=make_password('test')
+        password=make_password('test'),
+        role='client',
     )
 @pytest.fixture
 def auth_user_password() -> str:
